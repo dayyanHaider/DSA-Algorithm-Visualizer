@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSA Algorithm Visualizer</title>
+<style>
+:root{--bg:#090e1a;--panel:#142139;--line:#293a55;--txt:#edf3ff;--muted:#9aabc4;--blue:#718cff;--green:#2dd4a0;--orange:#ffb454}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1a2b4a,#090e1a 48%);color:var(--txt);font:15px/1.5 system-ui,Arial}.app{max-width:1100px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:bold;margin:0}h1{font-size:clamp(27px,5vw,40px);margin:5px 0}.muted{color:var(--muted)}.status{color:var(--green);border:1px solid #285b57;padding:7px 12px;border-radius:25px;font-size:12px}.panel,.stat{background:linear-gradient(145deg,#142139,#101827);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 10px 30px #0003}.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;min-width:135px}.grow{flex:1;min-width:190px}label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:10px;background:#0b1322;color:var(--txt);border:1px solid #354765;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font:inherit;font-weight:bold}button.secondary{background:#263650;color:#e3ecff}button:disabled{opacity:.4}.actions,.playback{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.stat{padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:24px}.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{font-size:18px;margin:0 0 5px}.legend{font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 8px}.bars{height:235px;display:flex;align-items:end;gap:8px;padding:18px 4px 0;border-bottom:1px solid #394a66;margin:15px 0}.barwrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;flex:1;min-width:0}.bar{width:100%;max-width:60px;min-height:8px;border-radius:7px 7px 2px 2px;background:linear-gradient(#91a7ff,#526fe0);text-align:center;padding-top:6px;font-size:12px;font-weight:bold;transition:height .2s}.bar.active{background:linear-gradient(#ffd18b,#ed923c)}.bar.done,.bar.found{background:linear-gradient(#65edc2,#1da77e)}.barlabel{font-size:11px;color:var(--muted)}.track{height:6px;background:#263650;border-radius:8px;margin-top:15px;overflow:hidden}.track div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green))}.explain{min-height:25px;color:#d3def0}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.table{width:100%;border-collapse:collapse;margin-top:10px}.table td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}.table td:first-child{color:var(--muted)}.table td:last-child{text-align:right;font-weight:bold}.note{background:#0b1322;border:1px solid var(--line);padding:12px;border-radius:9px;color:#c8d6eb}footer{text-align:center;color:#7486a1;font-size:12px;padding:20px}@media(max-width:650px){.app{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.lower{grid-template-columns:1fr}.status{display:none}.field{flex:1}.actions{width:100%}.actions button{flex:1}.bars{height:205px;gap:4px}}
+
+.ds-item{background:linear-gradient(145deg,#263d62,#182945);border:1px solid #718cff;border-radius:10px;padding:13px 17px;font-weight:bold;color:#f3f7ff}
+.ds-tree{display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;overflow-x:auto}
+.ds-level{display:flex;justify-content:center;gap:20px;min-width:max-content}
+.ds-node{background:#263d62;border:2px solid #718cff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+
+.ll-node{display:flex;align-items:center;gap:0;background:linear-gradient(145deg,#263d62,#182945);border:1px solid #718cff;border-radius:9px;overflow:hidden;color:#f3f7ff;font-weight:bold}
+.ll-value{padding:12px 14px;min-width:38px;text-align:center}
+.ll-next{padding:12px 10px;border-left:1px solid #718cff;color:#9fb4ff}
+.ll-arrow{color:#55e4b4;font-size:20px;font-weight:bold}
+
+
+.arr-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:34px;flex:1;max-width:62px}
+.arr-bar{width:100%;min-height:8px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#8196ff,#4c63c7);display:flex;align-items:flex-start;justify-content:center;padding-top:5px;color:white;font-size:11px;font-weight:bold;box-shadow:0 4px 12px #0003}
+.arr-index{font-size:11px;color:#9fb0ca}
+
+</style></head><body><main class="app">
+<header><div><p class="eyebrow">DATA STRUCTURES & ALGORITHMS</p><h1>DSA Algorithm Visualizer</h1><p class="muted">Explore searching and sorting, one step at a time.</p></div><span class="status">● Interactive Lab</span></header>
+<section class="panel controls"><div class="field"><label>Algorithm</label><select id="alg"><optgroup label="Searching"><option value="linear">Linear Search</option><option value="binary">Binary Search</option></optgroup><optgroup label="Sorting"><option value="bubble">Bubble Sort</option><option value="selection">Selection Sort</option><option value="merge">Merge Sort</option><option value="quick">Quick Sort</option></optgroup></select></div><div class="field grow"><label>Array values (comma separated)</label><input id="arr" value="42, 18, 65, 9, 31, 77, 24, 53"></div><div class="field" id="targetBox"><label>Search target</label><input id="target" type="number" value="31"></div><div class="field"><label>Animation speed</label><select id="speed"><option value="900">Slow</option><option value="500" selected>Normal</option><option value="180">Fast</option></select></div><div class="actions"><button class="secondary" id="random">Random array</button><button id="start">Start</button></div></section>
+<section class="stats"><article class="stat"><span>Comparisons</span><strong id="comp">0</strong></article><article class="stat"><span>Swaps / Moves</span><strong id="moves">0</strong></article><article class="stat"><span>Elapsed time</span><strong id="time">0 ms</strong></article><article class="stat"><span>Progress</span><strong id="pct">0%</strong></article></section>
+<section class="panel"><div class="heading"><div><h2>Visualization</h2><p class="muted" id="step">Ready to begin</p></div><span class="legend"><i class="dot" style="background:#718cff"></i>Unsorted <i class="dot" style="background:#ffb454"></i>Active <i class="dot" style="background:#2dd4a0"></i>Sorted / Found</span></div><div class="bars" id="bars"></div><div class="playback"><button class="secondary" id="prev">← Previous</button><button class="secondary" id="play">Play</button><button class="secondary" id="next">Next →</button><button class="secondary" id="reset">Reset</button></div><div class="track"><div id="fill"></div></div><p class="explain" id="msg">Choose an algorithm and press Start.</p></section>
+<section class="lower"><div class="panel"><h2>Algorithm information</h2><div id="info"></div></div><div class="panel"><h2>How it works</h2><p class="note" id="idea">Select an algorithm to view its key idea.</p></div></section>
+<section class="panel" style="margin-top:15px">
+ <h2>Stack, Queue & Binary Search Tree</h2>
+ <p class="muted">New interactive data structure modules.</p>
+ <div class="controls" style="margin-top:12px">
+  <div class="field"><label>Module</label><select id="dsModule"><option value="stack">Stack</option><option value="queue">Queue</option><option value="tree">Binary Search Tree</option></select></div>
+  <div class="field grow"><label>Value</label><input id="dsValue" type="number" value="25"></div>
+  <div class="actions" id="dsActions"></div>
+ </div>
+ <p class="note" id="dsDesc">Stack: Last In, First Out (LIFO).</p>
+ <div id="dsVisual" style="min-height:130px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:18px 4px"></div>
+ <p class="explain" id="dsMessage">Choose an operation.</p><p class="muted" id="dsMeta"></p>
+</section>
+<footer>DSA Algorithm Visualizer · Single-file version</footer></main>
+
+<section class="panel" style="margin-top:15px">
+ <h2>Singly Linked List</h2>
+ <p class="muted">Build and manage a linked list using nodes and next pointers.</p>
+ <div class="controls" style="margin-top:12px">
+  <div class="field grow"><label>Node value</label><input id="llValue" type="number" value="10"></div>
+  <div class="actions" id="llActions"></div>
+ </div>
+ <div class="note" id="llDesc">Each node stores a value and a link to the next node.</div>
+ <div id="llVisual" style="min-height:100px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:18px 4px"></div>
+ <p class="explain" id="llMessage">Choose an operation.</p>
+ <p class="muted" id="llMeta"></p>
+</section>
+
+
+<section class="panel" style="margin-top:15px">
+ <h2>Array Operations & Graphical Visualizer</h2>
+ <p class="muted">Perform common array operations and view the values as a live bar chart.</p>
+ <div class="controls" style="margin-top:12px">
+  <div class="field grow"><label>Array values (comma separated)</label><input id="arrValues" value="12, 28, 18, 40, 24, 35"></div>
+  <div class="field"><label>Value</label><input id="arrValue" type="number" value="25"></div>
+  <div class="field"><label>Index (0-based)</label><input id="arrIndex" type="number" min="0" value="2"></div>
+  <div class="actions" id="arrActions"></div>
+ </div>
+ <div class="note" id="arrDesc">An array stores elements in indexed positions.</div>
+ <div id="arrVisual" style="min-height:190px;display:flex;align-items:flex-end;justify-content:center;gap:8px;flex-wrap:wrap;padding:20px 4px"></div>
+ <p class="explain" id="arrMessage">Enter values and choose an operation.</p>
+ <p class="muted" id="arrMeta"></p>
+</section>
+
+
+<section class="panel" style="margin-top:15px">
+ <h2>Hash Table (Hashing)</h2><p class="muted">Insert, search and delete keys. Compare Linear Probing and Separate Chaining.</p>
+ <div class="controls" style="margin-top:12px">
+  <div class="field"><label>Key</label><input id="hashKey" type="number" value="25"></div>
+  <div class="field"><label>Table size</label><input id="hashSize" type="number" min="3" max="17" value="7"></div>
+  <div class="field"><label>Collision method</label><select id="hashMethod"><option value="linear">Linear Probing</option><option value="chain">Separate Chaining</option></select></div>
+  <div class="actions" id="hashActions"></div>
+ </div>
+ <div class="note" id="hashDesc">Hash function: index = key % table size.</div>
+ <div id="hashVisual" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:18px 4px"></div>
+ <p class="explain" id="hashMessage">Choose an operation.</p>
+</section>
+<section class="panel" style="margin-top:15px">
+ <h2>Graph Algorithms Visualizer</h2><p class="muted">Create a weighted undirected graph and explore traversal, shortest path and minimum spanning tree algorithms.</p>
+ <div class="controls" style="margin-top:12px">
+  <div class="field grow"><label>Edges (example: A-B:4, A-C:2, B-D:3, C-D:1)</label><input id="graphEdges" value="A-B:4, A-C:2, B-D:3, C-D:1, C-E:5, D-E:2"></div>
+  <div class="field"><label>Start node</label><input id="graphStart" value="A" maxlength="2"></div>
+  <div class="field"><label>End node (Dijkstra)</label><input id="graphEnd" value="E" maxlength="2"></div>
+  <div class="actions" id="graphActions"></div>
+ </div>
+ <div class="note" id="graphDesc">Enter edges as Node-Node:Weight. BFS and DFS traverse the graph; Dijkstra finds a shortest path; Prim and Kruskal find a minimum spanning tree.</div>
+ <div id="graphVisual" style="width:100%;min-height:270px;overflow:auto;padding:8px 0"></div>
+ <p class="explain" id="graphMessage">Build the graph or choose an algorithm.</p>
+</section>
+<style>.hash-cell{min-width:68px;background:#0b1322;border:1px solid #526a91;border-radius:9px;padding:9px;text-align:center}.hash-cell b{display:block;color:#9fb4ff;font-size:12px}.hash-cell span{display:block;margin-top:5px;font-weight:bold;overflow-wrap:anywhere}.graph-svg{width:100%;min-width:320px;height:280px}.graph-edge{stroke:#7186a8;stroke-width:2}.graph-edge-label{fill:#d9e5fa;font-size:12px}.graph-node{fill:#263d62;stroke:#91a7ff;stroke-width:2}.graph-node.visited{fill:#168568;stroke:#65edc2}.graph-node text{fill:white;font-size:14px;font-weight:bold}</style>
+<script>
+const $=x=>document.getElementById(x),details={linear:["O(1)","O(n)","O(n)","O(1)","Checks each element one by one."],binary:["O(1)","O(log n)","O(log n)","O(1)","Requires sorted data; checks the middle and halves the range."],bubble:["O(n)","O(n²)","O(n²)","O(1)","Compares adjacent values and swaps out-of-order pairs."],selection:["O(n²)","O(n²)","O(n²)","O(1)","Finds the minimum remaining value and places it next."],merge:["O(n log n)","O(n log n)","O(n log n)","O(n)","Divides the array, sorts halves, and merges them."],quick:["O(n log n)","O(n log n)","O(n²)","O(log n) avg.","Partitions values around a pivot and sorts each side."]};let data=[],steps=[],pos=0,clock=null,began=0;
+function add(a,active=[],done=[],text="",c=0,s=0,found=[]){steps.push({a:[...a],active,done,text,c,s,found})}
+function build(){let type=$("alg").value,a=[...data],c=0,s=0;steps=[];if(type==="linear"||type==="binary"){if(type==="binary")a.sort((x,y)=>x-y);const rawTarget=$("target").value.trim();if(rawTarget===""){add(a,[],[],"Enter a search target.",0,0);return}let t=Number(rawTarget);if(!Number.isFinite(t)){add(a,[],[],"Search target must be a valid number.",0,0);return}if(type==="linear"){for(let i=0;i<a.length;i++){c++;add(a,[i],[],`Compare ${a[i]} with target ${t}.`,c,s);if(a[i]===t){add(a,[],[],`Target ${t} found at index ${i}.`,c,s,[i]);return}}}else{let l=0,r=a.length-1;while(l<=r){let m=(l+r)>>1;c++;add(a,[m],[],`Check middle value ${a[m]} against ${t}.`,c,s);if(a[m]===t){add(a,[],[],`Target ${t} found at sorted index ${m}.`,c,s,[m]);return}if(a[m]<t)l=m+1;else r=m-1}}add(a,[],[],`Target ${t} was not found.`,c,s);return}
+if(type==="bubble"){for(let i=0;i<a.length;i++){let changed=false;for(let j=0;j<a.length-i-1;j++){c++;add(a,[j,j+1],[],`Compare ${a[j]} and ${a[j+1]}.`,c,s);if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];s++;changed=true;add(a,[j,j+1],[],`Swap adjacent values.`,c,s)}}if(!changed)break}}
+if(type==="selection"){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++){c++;add(a,[m,j],[],`Find the smallest value in the unsorted section.`,c,s);if(a[j]<a[m])m=j}if(m!==i){[a[i],a[m]]=[a[m],a[i]];s++;add(a,[i,m],[],`Place minimum at index ${i}.`,c,s)}}}
+if(type==="merge"){function sort(l,r){if(r-l<=1)return;let m=(l+r)>>1;sort(l,m);sort(m,r);let L=a.slice(l,m),R=a.slice(m,r),i=0,j=0,k=l;while(i<L.length&&j<R.length){c++;a[k]=L[i]<=R[j]?L[i++]:R[j++];s++;add(a,[k],[],`Merge next smallest value at index ${k}.`,c,s);k++}while(i<L.length){a[k]=L[i++];s++;add(a,[k],[],`Copy remaining left value.`,c,s);k++}while(j<R.length){a[k]=R[j++];s++;add(a,[k],[],`Copy remaining right value.`,c,s);k++}}sort(0,a.length)}
+if(type==="quick"){function part(l,r){let pivot=a[r],i=l;add(a,[r],[],`Choose ${pivot} as pivot.`,c,s);for(let j=l;j<r;j++){c++;add(a,[j,r],[],`Compare ${a[j]} with pivot ${pivot}.`,c,s);if(a[j]<pivot){[a[i],a[j]]=[a[j],a[i]];s++;add(a,[i,j],[],`Move smaller value left of pivot.`,c,s);i++}}[a[i],a[r]]=[a[r],a[i]];s++;add(a,[i],[],`Place pivot in final position.`,c,s);return i}function sort(l,r){if(l<r){let p=part(l,r);sort(l,p-1);sort(p+1,r)}}sort(0,a.length-1)}add(a,[],a.map((_,i)=>i),type+" sort completed.",c,s)}
+function draw(){if(!steps.length)return;let q=steps[pos];$("bars").innerHTML="";let max=Math.max(1,...q.a.map(Math.abs));q.a.forEach((v,i)=>{let w=document.createElement("div");w.className="barwrap";let b=document.createElement("div");b.className="bar";b.style.height=Math.max(5,Math.abs(v)/max*88)+"%";b.textContent=v;if(q.active.includes(i))b.classList.add("active");if(q.done.includes(i)||q.found.includes(i))b.classList.add("done");let l=document.createElement("span");l.className="barlabel";l.textContent=i;w.append(b,l);$("bars").append(w)});$("comp").textContent=q.c;$("moves").textContent=q.s;$("time").textContent=Math.round(performance.now()-began)+" ms";let p=Math.round((pos+1)/steps.length*100);$("pct").textContent=p+"%";$("fill").style.width=p+"%";$("step").textContent=`Step ${pos+1} of ${steps.length}`;$("msg").textContent=q.text;$("prev").disabled=pos===0;$("next").disabled=pos===steps.length-1}
+function stop(){if(clock){clearInterval(clock);clock=null}$("play").textContent="Play"}function advance(){if(pos<steps.length-1){pos++;draw()}else stop()}function start(){stop();const raw=$("arr").value.trim();let tokens=raw?raw.split(",").map(x=>x.trim()):[];if(!tokens.length||tokens.some(x=>x==="")||tokens.some(x=>!Number.isFinite(Number(x)))||tokens.length>30){alert("Enter 1 to 30 valid numbers separated by commas.");return}let a=tokens.map(Number);data=a;if($("alg").value==="binary")data.sort((x,y)=>x-y);began=performance.now();build();pos=0;draw()}
+function showInfo(){let d=details[$("alg").value];$("info").innerHTML=`<table class="table"><tr><td>Best time</td><td>${d[0]}</td></tr><tr><td>Average time</td><td>${d[1]}</td></tr><tr><td>Worst time</td><td>${d[2]}</td></tr><tr><td>Space</td><td>${d[3]}</td></tr></table>`;$("idea").textContent=d[4];$("targetBox").style.display=["linear","binary"].includes($("alg").value)?"flex":"none"}
+$("alg").onchange=()=>{showInfo();start()};$("target").onchange=()=>{if(["linear","binary"].includes($("alg").value))start()};$("start").onclick=start;$("next").onclick=()=>{stop();advance()};$("prev").onclick=()=>{stop();if(pos>0){pos--;draw()}};$("play").onclick=()=>{if(clock){stop();return}if(pos===steps.length-1)pos=0;$("play").textContent="Pause";clock=setInterval(advance,Number($("speed").value))};$("reset").onclick=()=>{stop();pos=0;if(steps.length)draw()};$("random").onclick=()=>{$("arr").value=Array.from({length:8},()=>Math.floor(Math.random()*90)+5).join(", ");start()};showInfo();start();
+
+let stackItems=[],queueItems=[],bstRoot=null;
+function insertBST(n,v){
+ if(!n)return {v,left:null,right:null};
+ let current=n;
+ while(true){
+  if(v<current.v){if(current.left){current=current.left}else{current.left={v,left:null,right:null};break}}
+  else if(v>current.v){if(current.right){current=current.right}else{current.right={v,left:null,right:null};break}}
+  else break;
+ }
+ return n;
+}
+function hasBST(n,v){while(n){if(v===n.v)return true;n=v<n.v?n.left:n.right}return false}
+function deleteBST(n,v){if(!n)return null;if(v<n.v)n.left=deleteBST(n.left,v);else if(v>n.v)n.right=deleteBST(n.right,v);else{if(!n.left)return n.right;if(!n.right)return n.left;let m=n.right;while(m.left)m=m.left;n.v=m.v;n.right=deleteBST(n.right,m.v)}return n}
+function getLevels(root){let levels=[];if(!root)return levels;let q=[root];while(q.length){let row=[],next=[];q.forEach(n=>{row.push(n);if(n.left)next.push(n.left);if(n.right)next.push(n.right)});levels.push(row);q=next}return levels}
+function traverse(n,order,out){if(!n)return;if(order==="preorder")out.push(n.v);traverse(n.left,order,out);if(order==="inorder")out.push(n.v);traverse(n.right,order,out);if(order==="postorder")out.push(n.v)}
+function renderDS(message="Choose an operation."){let type=$("dsModule").value,vis=$("dsVisual");vis.innerHTML="";if(type==="stack"){stackItems.forEach((v,i)=>{let e=document.createElement("div");e.className="ds-item";e.textContent=v+(i===stackItems.length-1?" ← TOP":"");vis.append(e)});$("dsDesc").textContent="Stack — LIFO: Last In, First Out.";$("dsMeta").textContent="Size: "+stackItems.length+" | Top: "+(stackItems.at(-1)??"Empty")}else if(type==="queue"){queueItems.forEach((v,i)=>{let e=document.createElement("div");e.className="ds-item";e.textContent=v+(i===0?" ← FRONT":i===queueItems.length-1?" ← REAR":"");vis.append(e)});$("dsDesc").textContent="Queue — FIFO: First In, First Out.";$("dsMeta").textContent="Size: "+queueItems.length+" | Front: "+(queueItems[0]??"Empty")}else{$("dsDesc").textContent="Binary Search Tree — smaller values go left; larger values go right.";let levels=[],q=bstRoot?[{n:bstRoot,i:0}]:[];while(q.length&&levels.length<10){levels.push(q);let next=[];q.forEach(({n,i})=>{if(n.left)next.push({n:n.left,i:2*i});if(n.right)next.push({n:n.right,i:2*i+1})});q=next}if(!levels.length)vis.textContent="Tree is empty. Insert a value.";else{let wrap=document.createElement("div");wrap.className="ds-tree";levels.forEach((row,d)=>{let cols=2**d,line=document.createElement("div");line.className="ds-level";line.style.display="grid";line.style.gridTemplateColumns=`repeat(${cols}, 44px)`;line.style.gap="8px";line.style.width="max-content";line.style.margin="0 auto";let slots=Array(cols).fill(null);row.forEach(({n,i})=>{slots[i]=n});slots.forEach(n=>{let cell=document.createElement("div");cell.style.width="44px";cell.style.height="44px";if(n){cell.className="ds-node";cell.textContent=n.v}else{cell.style.visibility="hidden"}line.append(cell)});wrap.append(line)});vis.append(wrap)}$("dsMeta").textContent="Nodes: "+levels.reduce((s,r)=>s+r.length,0)}$("dsMessage").textContent=message}
+function setupDS(){let type=$("dsModule").value,host=$("dsActions");host.innerHTML="";let ops=type==="stack"?[["Push","push"],["Pop","pop"],["Peek","peek"],["Clear","clear"]]:type==="queue"?[["Enqueue","enqueue"],["Dequeue","dequeue"],["Front","front"],["Clear","clear"]]:[["Insert","insert"],["Search","search"],["Delete","delete"],["Inorder","inorder"],["Preorder","preorder"],["Postorder","postorder"],["Clear","clear"]];ops.forEach(([label,op])=>{let b=document.createElement("button");b.textContent=label;b.className=["peek","front","search","inorder","preorder","postorder","clear"].includes(op)?"secondary":"";b.onclick=()=>doDS(op);host.append(b)});renderDS()}
+function doDS(op){let type=$("dsModule").value,raw=$("dsValue").value.trim(),v=Number(raw),msg="";if(["push","enqueue","insert","search","delete"].includes(op)&&(raw===""||!Number.isFinite(v))){$("dsMessage").textContent="Please enter a valid number.";return;}if(type==="stack"){if(op==="push"){if(stackItems.length>=12)msg="Stack is full (limit 12).";else{stackItems.push(v);msg="Pushed "+v+" onto stack."}}if(op==="pop")msg=stackItems.length?"Popped "+stackItems.pop()+".":"Stack Underflow: stack is empty.";if(op==="peek")msg=stackItems.length?"Top item: "+stackItems.at(-1):"Stack is empty.";if(op==="clear"){stackItems=[];msg="Stack cleared."}}else if(type==="queue"){if(op==="enqueue"){if(queueItems.length>=12)msg="Queue is full (limit 12).";else{queueItems.push(v);msg="Enqueued "+v+" at rear."}}if(op==="dequeue")msg=queueItems.length?"Dequeued "+queueItems.shift()+" from front.":"Queue Underflow: queue is empty.";if(op==="front")msg=queueItems.length?"Front item: "+queueItems[0]:"Queue is empty.";if(op==="clear"){queueItems=[];msg="Queue cleared."}}else{if(op==="insert"){let exists=hasBST(bstRoot,v);bstRoot=insertBST(bstRoot,v);msg=exists?"Duplicate ignored.": "Inserted "+v+" into BST."}if(op==="search")msg=hasBST(bstRoot,v)?v+" found in BST.":v+" not found.";if(op==="delete"){let found=hasBST(bstRoot,v);bstRoot=deleteBST(bstRoot,v);msg=found?"Deleted "+v+".":v+" not found."}if(["inorder","preorder","postorder"].includes(op)){let out=[];traverse(bstRoot,op,out);msg=op+" traversal: "+(out.join(" → ")||"Tree is empty.")}if(op==="clear"){bstRoot=null;msg="BST cleared."}}renderDS(msg)}
+$("dsModule").onchange=setupDS;setupDS();
+
+// Singly linked list module
+let linkedListValues=[];
+function renderLinkedList(message="Choose an operation.") {
+ const visual=$("llVisual"); visual.innerHTML="";
+ linkedListValues.forEach((v,i)=>{
+  const node=document.createElement("div"); node.className="ll-node";
+  const value=document.createElement("span"); value.className="ll-value"; value.textContent=v;
+  const next=document.createElement("span"); next.className="ll-next"; next.textContent="next";
+  node.append(value,next); visual.append(node);
+  const arrow=document.createElement("span"); arrow.className="ll-arrow"; arrow.textContent="→"; visual.append(arrow);
+ });
+ const end=document.createElement("strong"); end.textContent=linkedListValues.length?"NULL":"Head → NULL"; visual.append(end);
+ $("llMessage").textContent=message;
+ $("llMeta").textContent="Length: "+linkedListValues.length+" · Head: "+(linkedListValues.length?linkedListValues[0]:"NULL")+" · Tail: "+(linkedListValues.length?linkedListValues[linkedListValues.length-1]:"NULL");
+}
+function runLinkedList(op) {
+ const raw=$("llValue").value, value=Number(raw); let msg="";
+ if(["append","prepend","delete","search"].includes(op) && (raw.trim()===""||!Number.isFinite(value))) { $("llMessage").textContent="Please enter a valid number."; return; }
+ if(op==="append"){linkedListValues.push(value);msg="Inserted "+value+" at the end (tail).";}
+ if(op==="prepend"){linkedListValues.unshift(value);msg="Inserted "+value+" at the beginning (head).";}
+ if(op==="delete"){const i=linkedListValues.indexOf(value);if(i<0)msg=value+" was not found; list unchanged.";else{linkedListValues.splice(i,1);msg="Deleted first occurrence of "+value+"."}}
+ if(op==="search"){const i=linkedListValues.indexOf(value);msg=i<0?value+" was not found.":value+" found at position "+(i+1)+"."}
+ if(op==="traverse")msg=linkedListValues.length?"Traversal (Head to NULL): "+linkedListValues.join(" → ")+" → NULL":"List is empty.";
+ if(op==="clear"){linkedListValues=[];msg="Linked list cleared."}
+ renderLinkedList(msg);
+}
+(function setupLinkedList(){
+ const host=$("llActions");
+ [["Append","append"],["Prepend","prepend"],["Delete value","delete"],["Search","search"],["Traverse","traverse"],["Clear","clear"]].forEach(([label,op])=>{
+  const b=document.createElement("button");b.textContent=label;
+  if(["search","traverse","clear"].includes(op))b.className="secondary";
+  b.onclick=()=>runLinkedList(op);host.append(b);
+ });
+ renderLinkedList();
+})();
+
+
+// Array operations with a live graphical bar visualizer
+let arrayData=[12,28,18,40,24,35];
+function drawArray(message="Array visualized.") {
+ const host=$("arrVisual");host.innerHTML="";
+ const max=Math.max(1,...arrayData.map(v=>Math.abs(v)));
+ arrayData.forEach((v,i)=>{
+  const wrap=document.createElement("div");wrap.className="arr-bar-wrap";
+  const val=document.createElement("span");val.style.fontSize="12px";val.style.fontWeight="bold";val.textContent=v;
+  const bar=document.createElement("div");bar.className="arr-bar";bar.style.height=(Math.max(8,Math.abs(v)/max*135))+"px";
+  const idx=document.createElement("span");idx.className="arr-index";idx.textContent="["+i+"]";
+  wrap.append(val,bar,idx);host.append(wrap);
+ });
+ if(!arrayData.length)host.textContent="Array is empty.";
+ $("arrMessage").textContent=message;
+ $("arrMeta").textContent="Length: "+arrayData.length+" · Indices: "+(arrayData.length? "0 to "+(arrayData.length-1):"None");
+}
+function readArrayInput(){
+ const raw=$("arrValues").value.trim();
+ if(!raw)return [];
+ const vals=raw.split(",").map(x=>x.trim());
+ if(vals.some(x=>x===""||!Number.isFinite(Number(x))))throw new Error("Enter valid comma-separated numbers.");
+ return vals.map(Number);
+}
+function syncArrayInput(){$("arrValues").value=arrayData.join(", ");}
+function doArray(op){
+ let value=Number($("arrValue").value),index=Number($("arrIndex").value),msg="";
+ try{
+  if(op==="load"){arrayData=readArrayInput();msg="Array loaded from input."}
+  else if(op==="insert"||op==="deleteIndex"||op==="update"){
+   if(!Number.isInteger(index)||index<0||index>(op==="insert"?arrayData.length:arrayData.length-1)){msg="Index is out of range.";drawArray(msg);return}
+   if(op==="insert"){if(!Number.isFinite(value))throw new Error("Enter a valid number.");arrayData.splice(index,0,value);msg="Inserted "+value+" at index "+index+"."}
+   if(op==="deleteIndex"){let removed=arrayData.splice(index,1)[0];msg="Deleted "+removed+" from index "+index+"."}
+   if(op==="update"){if(!Number.isFinite(value))throw new Error("Enter a valid number.");let old=arrayData[index];arrayData[index]=value;msg="Updated index "+index+" from "+old+" to "+value+"."}
+  }
+  else if(op==="search"){if(!Number.isFinite(value))throw new Error("Enter a valid number.");let i=arrayData.indexOf(value);msg=i<0?value+" not found in array.":value+" found at index "+i+"."}
+  else if(op==="traverse")msg="Array traversal: "+(arrayData.join(" → ")||"Array is empty.");
+  else if(op==="clear"){arrayData=[];msg="Array cleared."}
+  syncArrayInput();drawArray(msg);
+ }catch(e){$("arrMessage").textContent=e.message}
+}
+(function setupArray(){
+ const host=$("arrActions");
+ [["Load array","load"],["Insert at index","insert"],["Delete index","deleteIndex"],["Update index","update"],["Search value","search"],["Traverse","traverse"],["Clear","clear"]].forEach(([label,op])=>{
+  const b=document.createElement("button");b.textContent=label;
+  if(["load","search","traverse","clear"].includes(op))b.className="secondary";
+  b.onclick=()=>doArray(op);host.append(b);
+ });
+ drawArray("Array ready. Load values or try an operation.");
+})();
+
+</script>
+<script>
+// Hash table module
+let hashItems=[];
+function hashRender(msg){const size=Math.max(3,Math.min(17,Number($('hashSize').value)||7)),method=$('hashMethod').value,host=$('hashVisual');host.innerHTML='';while(hashItems.length!==size)hashItems=Array.from({length:size},(_,i)=>hashItems[i]??(method==='chain'?[]:null));hashItems.forEach((v,i)=>{const cell=document.createElement('div');cell.className='hash-cell';cell.innerHTML='<b>Index '+i+'</b><span>'+(method==='chain'?(v.length?v.join(' → '):'NULL'):(v===null?'Empty':v))+'</span>';host.append(cell)});$('hashMessage').textContent=msg||'Hash table ready.'}
+function hashDo(op){const key=Number($('hashKey').value),size=Math.max(3,Math.min(17,Number($('hashSize').value)||7)),method=$('hashMethod').value;if(!Number.isInteger(key)){hashRender('Please enter an integer key.');return}if(hashItems.length!==size)hashItems=Array.from({length:size},(_,i)=>hashItems[i]??(method==='chain'?[]:null));const start=((key%size)+size)%size;let msg='';if(method==='chain'){if(op==='insert'){if(hashItems[start].includes(key))msg=key+' already exists.';else{hashItems[start].push(key);msg='Hash index '+start+'. Inserted '+key+' in its chain.'}}if(op==='search')msg=hashItems[start].includes(key)?key+' found at index '+start+'.':key+' not found.';if(op==='delete'){let i=hashItems[start].indexOf(key);if(i<0)msg=key+' not found.';else{hashItems[start].splice(i,1);msg='Deleted '+key+' from chain at index '+start+'.'}}}else{let i=start;if(op==='insert'){while(hashItems[i]!==null&&hashItems[i]!=="DELETED"&&hashItems[i]!==key){i=(i+1)%size;if(i===start)break}if(hashItems[i]===key)msg=key+' already exists at index '+i+'.';else if(hashItems[i]!==null&&hashItems[i]!=="DELETED")msg='Hash table is full.';else{hashItems[i]=key;msg='Collision handling: stored '+key+' at index '+i+'.'}}if(op==='search'){while(hashItems[i]!==null){if(hashItems[i]===key){msg=key+' found at index '+i+'.';break}i=(i+1)%size;if(i===start)break}if(!msg)msg=key+' not found.'}if(op==='delete'){while(hashItems[i]!==null){if(hashItems[i]===key){hashItems[i]='DELETED';msg='Deleted '+key+' at index '+i+'.';break}i=(i+1)%size;if(i===start)break}if(!msg)msg=key+' not found.'}}hashRender(msg)}
+(function(){const h=$('hashActions');[['Insert','insert'],['Search','search'],['Delete','delete'],['Clear','clear']].forEach(([t,o])=>{let b=document.createElement('button');b.textContent=t;b.className=['search','delete','clear'].includes(o)?'secondary':'';b.onclick=()=>{if(o==='clear'){hashItems=[];hashRender('Hash table cleared.')}else hashDo(o)};h.append(b)});$('hashSize').onchange=()=>{hashItems=[];hashRender('Table resized.')};$('hashMethod').onchange=()=>{hashItems=[];hashRender('Collision method changed.')};hashRender('Hash function: key % table size.')})();
+// Graph module
+function graphBuild(){const adj={},edges=[];const raw=$('graphEdges').value.split(',');for(const part of raw){const m=part.trim().match(/^([A-Za-z0-9]+)\s*-\s*([A-Za-z0-9]+)(?::\s*(-?\d+(?:\.\d+)?))?$/);if(!m)continue;const a=m[1],b=m[2],w=Number(m[3]??1);if(!adj[a])adj[a]=[];if(!adj[b])adj[b]=[];adj[a].push({to:b,w});if(a!==b)adj[b].push({to:a,w});edges.push({a,b,w})}return {adj,edges,nodes:Object.keys(adj).sort()}}
+function graphDraw(high=[],tree=[]){const {nodes,edges}=graphBuild(),host=$('graphVisual');if(!nodes.length){host.textContent='No valid edges. Use format A-B:4, B-C:2.';return}const cx=250,cy=130,r=95,pts={};nodes.forEach((n,i)=>{let ang=-Math.PI/2+2*Math.PI*i/nodes.length;pts[n]=[cx+r*Math.cos(ang),cy+r*Math.sin(ang)]});let svg='<svg class="graph-svg" viewBox="0 0 500 260" role="img" aria-label="Graph visualization">';edges.forEach(e=>{let [x1,y1]=pts[e.a],[x2,y2]=pts[e.b],sel=tree.some(t=>(t.a===e.a&&t.b===e.b)||(t.a===e.b&&t.b===e.a));svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="graph-edge" ${sel?'style="stroke:#2dd4a0;stroke-width:4"':''}/><text x="${(x1+x2)/2+4}" y="${(y1+y2)/2-5}" class="graph-edge-label">${e.w}</text>`});nodes.forEach(n=>{let [x,y]=pts[n];svg+=`<circle cx="${x}" cy="${y}" r="19" class="graph-node ${high.includes(n)?'visited':''}"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="white" font-size="14" font-weight="bold">${n}</text>`});host.innerHTML=svg+'</svg>'}
+function graphRun(op){const {adj,edges,nodes}=graphBuild(),start=$('graphStart').value.trim(),end=$('graphEnd').value.trim();if(!nodes.length){$('graphMessage').textContent='Please enter valid edges.';return}if(op==='dijkstra'&&edges.some(e=>e.w<0)){$('graphMessage').textContent='Dijkstra requires non-negative edge weights.';return}if(!adj[start]&&op!=='kruskal'){$('graphMessage').textContent='Start node '+start+' does not exist.';return}let order=[],chosen=[],msg='';if(op==='bfs'||op==='dfs'){let seen=new Set(),work=[start];while(work.length){let n=op==='bfs'?work.shift():work.pop();if(seen.has(n))continue;seen.add(n);order.push(n);let ns=adj[n].map(x=>x.to).sort();if(op==='dfs')ns.reverse();ns.forEach(x=>{if(!seen.has(x))work.push(x)})}msg=op.toUpperCase()+' traversal: '+order.join(' → ')}else if(op==='dijkstra'){let d=Object.fromEntries(nodes.map(n=>[n,Infinity])),prev={};d[start]=0;let done=new Set();while(done.size<nodes.length){let u=nodes.filter(n=>!done.has(n)).sort((a,b)=>d[a]-d[b])[0];if(!u||d[u]===Infinity)break;done.add(u);order.push(u);for(const e of adj[u])if(d[u]+e.w<d[e.to]){d[e.to]=d[u]+e.w;prev[e.to]=u}}if(d[end]===Infinity)msg='No path from '+start+' to '+end+'.';else{let path=[end];while(path[0]!==start)path.unshift(prev[path[0]]);order=path;msg='Shortest path: '+path.join(' → ')+' | Total weight: '+d[end]}}else{let sorted=[...edges].sort((a,b)=>a.w-b.w),parent=Object.fromEntries(nodes.map(n=>[n,n]));const find=x=>parent[x]===x?x:(parent[x]=find(parent[x]));for(const e of sorted){if(op==='prim'){/* handled below */break}let a=find(e.a),b=find(e.b);if(a!==b){parent[a]=b;chosen.push(e)}}if(op==='prim'){let seen=new Set([start]);while(seen.size<nodes.length){let cand=edges.filter(e=>seen.has(e.a)!==seen.has(e.b)).sort((a,b)=>a.w-b.w)[0];if(!cand)break;chosen.push(cand);seen.add(cand.a);seen.add(cand.b)} }let total=chosen.reduce((s,e)=>s+e.w,0);msg=(op==='prim'?'Prim':'Kruskal')+' MST edges: '+chosen.map(e=>e.a+'-'+e.b+'('+e.w+')').join(', ')+' | Total weight: '+total;order=[...new Set(chosen.flatMap(e=>[e.a,e.b]))]}graphDraw(order,chosen);$('graphMessage').textContent=msg}
+(function(){const h=$('graphActions');[['Build graph','build'],['BFS','bfs'],['DFS','dfs'],['Dijkstra','dijkstra'],["Prim's MST",'prim'],["Kruskal's MST",'kruskal']].forEach(([t,o])=>{let b=document.createElement('button');b.textContent=t;b.className=o==='build'?'secondary':'';b.onclick=()=>{if(o==='build'){graphDraw();$('graphMessage').textContent='Graph built. Nodes: '+graphBuild().nodes.join(', ')}else graphRun(o)};h.append(b)});$('graphEdges').onchange=()=>{graphDraw();$('graphMessage').textContent='Graph updated.'};graphDraw()})();
+</script>
+
+</body></html>
